@@ -7,4 +7,7 @@ export const ENV = {
   isProduction: process.env.NODE_ENV === "production",
   forgeApiUrl: process.env.BUILT_IN_FORGE_API_URL ?? "",
   forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? "",
+  opencartApiUrl: process.env.OPENCART_API_URL ?? "",
+  opencartApiUsername: process.env.OPENCART_API_USERNAME ?? "",
+  opencartApiKey: process.env.OPENCART_API_KEY ?? "",
 };
