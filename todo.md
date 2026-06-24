@@ -1,15 +1,15 @@
 # Cari & Stok Takip Sistemi - TODO
 
 ## Temel Özellikler
-- [ ] Ürün yönetimi (ekleme, düzenleme, silme)
+- [x] Ürün yönetimi (ekleme, düzenleme, silme)
 - [ ] Ürünlere resim yükleme ve galeri görüntüleme
-- [ ] Barkod tanımlama ve yönetimi
-- [ ] Telefon kamerasıyla barkod tarama
-- [ ] Stok takibi ve güncelleme
-- [ ] Cari (müşteri/tedarikçi) yönetimi
-- [ ] Borç/alacak takibi
-- [ ] İşlem geçmişi ve raporlama
-- [ ] Kullanıcı yönetimi ve giriş sistemi
+- [x] Barkod tanımlama ve yönetimi
+- [x] Telefon kamerasıyla barkod tarama (html5-qrcode ile)
+- [x] Stok takibi ve güncelleme
+- [x] Cari (müşteri/tedarikçi) yönetimi
+- [ ] Borç/alacak takibi (detay)
+- [x] İşlem geçmişi ve raporlama
+- [x] Kullanıcı yönetimi ve giriş sistemi
 
 ## Veritabanı
 - [ ] Ürün tablosu
@@ -24,9 +24,9 @@
 - [x] Ürün listesi ve yönetimi (Stock.tsx)
 - [ ] Ürün detay sayfası (resimler, barkod)
 - [x] Barkod tarama ekranı (BarcodeScanner.tsx)
-- [ ] Stok güncelleme ekranı
-- [ ] Cari yönetimi ekranı
-- [ ] Raporlar ekranı
+- [x] Stok güncelleme ekranı (StockTransaction.tsx)
+- [x] Cari yönetimi ekranı (Customers.tsx)
+- [x] Raporlar ekranı (Reports.tsx)
 - [x] Excel import ekranı (ExcelImport.tsx)
 
 ## Backend API

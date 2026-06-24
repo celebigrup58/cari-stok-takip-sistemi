@@ -2,12 +2,14 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BarChart3, Package, QrCode, Upload } from "lucide-react";
+import { BarChart3, Package, QrCode, Upload, Users } from "lucide-react";
 import { useLocation } from "wouter";
 import DashboardLayout from "@/components/DashboardLayout";
 import StockPage from "./Stock";
-import BarcodeScanner from "./BarcodeScanner";
+import BarcodeScannerAdvanced from "./BarcodeScannerAdvanced";
 import ExcelImport from "./ExcelImport";
+import Customers from "./Customers";
+import Reports from "./Reports";
 
 export default function Dashboard() {
   const { user, isAuthenticated } = useAuth();
@@ -49,7 +51,7 @@ export default function Dashboard() {
 
         {/* Ana Sekmeler */}
         <Tabs defaultValue="stock" className="w-full">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="stock" className="flex items-center gap-2">
               <Package className="h-4 w-4" />
               <span className="hidden sm:inline">Stok</span>
@@ -66,6 +68,10 @@ export default function Dashboard() {
               <BarChart3 className="h-4 w-4" />
               <span className="hidden sm:inline">Raporlar</span>
             </TabsTrigger>
+            <TabsTrigger value="customers" className="flex items-center gap-2">
+              <Users className="h-4 w-4" />
+              <span className="hidden sm:inline">Cari</span>
+            </TabsTrigger>
           </TabsList>
 
           {/* Stok Sekmesi */}
@@ -75,7 +81,7 @@ export default function Dashboard() {
 
           {/* Barkod Sekmesi */}
           <TabsContent value="barcode" className="mt-6">
-            <BarcodeScanner />
+            <BarcodeScannerAdvanced />
           </TabsContent>
 
           {/* İçe Aktar Sekmesi */}
@@ -83,19 +89,14 @@ export default function Dashboard() {
             <ExcelImport />
           </TabsContent>
 
+          {/* Cari Sekmesi */}
+          <TabsContent value="customers" className="mt-6">
+            <Customers />
+          </TabsContent>
+
           {/* Raporlar Sekmesi */}
           <TabsContent value="reports" className="mt-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Raporlar</CardTitle>
-                <CardDescription>Stok ve satış raporları</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground">
-                  Raporlar özelliği yakında eklenecek
-                </p>
-              </CardContent>
-            </Card>
+            <Reports />
           </TabsContent>
         </Tabs>
       </div>
