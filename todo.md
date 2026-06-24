@@ -20,13 +20,14 @@
 - [ ] Kullanıcı tablosu
 
 ## Frontend
-- [ ] Ana dashboard
-- [ ] Ürün listesi ve yönetimi
+- [x] Ana dashboard (Dashboard.tsx)
+- [x] Ürün listesi ve yönetimi (Stock.tsx)
 - [ ] Ürün detay sayfası (resimler, barkod)
-- [ ] Barkod tarama ekranı
+- [x] Barkod tarama ekranı (BarcodeScanner.tsx)
 - [ ] Stok güncelleme ekranı
 - [ ] Cari yönetimi ekranı
 - [ ] Raporlar ekranı
+- [x] Excel import ekranı (ExcelImport.tsx)
 
 ## Backend API
 - [x] Ürün CRUD operasyonları (kullanıcı sahiplik kontrolü ile)
@@ -44,14 +45,14 @@
 - [ ] Trendyol stok güncellemelerini al (sonra)
 
 ## OpenCart 3 Entegrasyonu
-- [ ] OpenCart API istemcisi oluştur
-- [ ] SKU tabanlı ürün eşleştirmesi
-- [ ] Barkod tabanlı ürün eşleştirmesi (alternatif)
-- [ ] Eşleştirme yöntemi seçimi (SKU/Barkod)
-- [ ] Yeni ürünleri OpenCart'a "Devre Dışı" durumda yükle
-- [ ] Stok değişikliklerinde hemen OpenCart'a senkronize et
-- [ ] OpenCart'tan stok değişikliklerini al ve sisteme yükle
-- [ ] Senkronizasyon geçmişi ve hata yönetimi
+- [x] OpenCart API istemcisi oluştur
+- [x] SKU tabanlı ürün eşleştirmesi
+- [x] Barkod tabanlı ürün eşleştirmesi (alternatif)
+- [x] Eşleştirme yöntemi seçimi (SKU/Barkod)
+- [x] Yeni ürünleri OpenCart'a "Devre Dışı" durumda yükle
+- [x] Stok değişikliklerinde hemen OpenCart'a senkronize et
+- [x] OpenCart'tan stok değişikliklerini al ve sisteme yükle
+- [ ] Senkronizasyon geçmişi ve hata yönetimi (DB tablosu)
 - [ ] Scheduled job: Periyodik senkronizasyon kontrolü
 
 ## Güvenlik ve Performans
