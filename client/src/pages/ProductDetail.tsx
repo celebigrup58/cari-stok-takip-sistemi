@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
+import jsQR from "jsqr";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -53,6 +54,37 @@ export default function ProductDetail({ productId, onClose }: ProductDetailProps
   // Barkod state
   const [newBarcodeValue, setNewBarcodeValue] = useState("");
   const [newBarcodeType, setNewBarcodeType] = useState("CODE128");
+  const [isScanningBarcode, setIsScanningBarcode] = useState(false);
+  const [videoElement, setVideoElement] = useState<HTMLVideoElement | null>(null);
+  const [canvasElement, setCanvasElement] = useState<HTMLCanvasElement | null>(null);
+
+  // Barkod tarama loop
+  useEffect(() => {
+    if (!isScanningBarcode || !videoElement || !canvasElement) return;
+
+    const canvas = canvasElement;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const scanInterval = setInterval(() => {
+      if (videoElement.readyState === videoElement.HAVE_ENOUGH_DATA) {
+        canvas.width = videoElement.videoWidth;
+        canvas.height = videoElement.videoHeight;
+        ctx.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
+
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(imageData.data, imageData.width, imageData.height);
+
+        if (code) {
+          setNewBarcodeValue(code.data);
+          toast.success(`Barkod okundu: ${code.data}`);
+          setIsScanningBarcode(false);
+        }
+      }
+    }, 500);
+
+    return () => clearInterval(scanInterval);
+  }, [isScanningBarcode, videoElement, canvasElement]);
 
   // Barkod ekle
   const { mutate: createBarcode, isPending: isCreatingBarcode } = trpc.products.createBarcode.useMutation({
@@ -115,6 +147,7 @@ export default function ProductDetail({ productId, onClose }: ProductDetailProps
       return;
     }
 
+    setUploadingImage(true);
     try {
       const reader = new FileReader();
       reader.onload = (event) => {
@@ -128,6 +161,8 @@ export default function ProductDetail({ productId, onClose }: ProductDetailProps
       reader.readAsDataURL(file);
     } catch (error) {
       toast.error("Resim yükleme başarısız");
+    } finally {
+      setUploadingImage(false);
     }
   };
 
@@ -190,13 +225,14 @@ export default function ProductDetail({ productId, onClose }: ProductDetailProps
               <div className="flex justify-between items-center">
                 <div>
                   <CardTitle>Ürün Bilgileri</CardTitle>
-                  <CardDescription>Temel ürün bilgilerini düzenleyin</CardDescription>
+                  <CardDescription>Ürün detaylarını yönetin</CardDescription>
                 </div>
-                {!isEditMode && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    if (isEditMode) {
+                      handleSave();
+                    } else {
                       setFormData({
                         name: product.name || "",
                         sku: product.sku || "",
@@ -206,24 +242,24 @@ export default function ProductDetail({ productId, onClose }: ProductDetailProps
                         maxStock: product.maxStock || 0,
                       });
                       setIsEditMode(true);
-                    }}
-                  >
-                    <Edit2 className="h-4 w-4 mr-2" />
-                    Düzenle
-                  </Button>
-                )}
+                    }
+                  }}
+                  disabled={isUpdating}
+                >
+                  <Edit2 className="h-4 w-4 mr-2" />
+                  {isEditMode ? "Kaydet" : "Düzenle"}
+                </Button>
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
               {isEditMode ? (
-                <>
+                <div className="space-y-4">
                   <div>
                     <Label htmlFor="name">Ürün Adı</Label>
                     <Input
                       id="name"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      disabled={isUpdating}
                     />
                   </div>
                   <div>
@@ -232,20 +268,25 @@ export default function ProductDetail({ productId, onClose }: ProductDetailProps
                       id="sku"
                       value={formData.sku}
                       onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
-                      disabled={isUpdating}
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="price">Birim Fiyatı (TL)</Label>
+                    <Input
+                      id="price"
+                      type="number"
+                      value={(formData.unitPrice ?? 0) / 100}
+                      onChange={(e) => setFormData({ ...formData, unitPrice: Math.round(parseFloat(e.target.value) * 100) })}
+                    />
+                  </div>
+                  <div className="grid grid-cols-3 gap-4">
                     <div>
-                      <Label htmlFor="unitPrice">Birim Fiyatı (TL)</Label>
+                      <Label htmlFor="minStock">Min Stok</Label>
                       <Input
-                        id="unitPrice"
+                        id="minStock"
                         type="number"
-                        value={formData.unitPrice / 100}
-                        onChange={(e) =>
-                          setFormData({ ...formData, unitPrice: parseFloat(e.target.value) * 100 })
-                        }
-                        disabled={isUpdating}
+                        value={formData.minStock}
+                        onChange={(e) => setFormData({ ...formData, minStock: parseInt(e.target.value) || 0 })}
                       />
                     </div>
                     <div>
@@ -254,24 +295,7 @@ export default function ProductDetail({ productId, onClose }: ProductDetailProps
                         id="currentStock"
                         type="number"
                         value={formData.currentStock}
-                        onChange={(e) =>
-                          setFormData({ ...formData, currentStock: parseInt(e.target.value) })
-                        }
-                        disabled={isUpdating}
-                      />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label htmlFor="minStock">Min Stok</Label>
-                      <Input
-                        id="minStock"
-                        type="number"
-                        value={formData.minStock}
-                        onChange={(e) =>
-                          setFormData({ ...formData, minStock: parseInt(e.target.value) })
-                        }
-                        disabled={isUpdating}
+                        onChange={(e) => setFormData({ ...formData, currentStock: parseInt(e.target.value) || 0 })}
                       />
                     </div>
                     <div>
@@ -280,29 +304,17 @@ export default function ProductDetail({ productId, onClose }: ProductDetailProps
                         id="maxStock"
                         type="number"
                         value={formData.maxStock}
-                        onChange={(e) =>
-                          setFormData({ ...formData, maxStock: parseInt(e.target.value) })
-                        }
-                        disabled={isUpdating}
+                        onChange={(e) => setFormData({ ...formData, maxStock: parseInt(e.target.value) || 0 })}
                       />
                     </div>
                   </div>
-                  <div className="flex gap-2">
-                    <Button onClick={handleSave} disabled={isUpdating} className="flex-1">
-                      {isUpdating ? "Kaydediliyor..." : "Kaydet"}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => setIsEditMode(false)}
-                      disabled={isUpdating}
-                      className="flex-1"
-                    >
-                      İptal
-                    </Button>
-                  </div>
-                </>
+                </div>
               ) : (
-                <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-4">
+                  <div>
+                    <Label className="text-muted-foreground">Ürün Adı</Label>
+                    <p className="font-semibold">{product.name}</p>
+                  </div>
                   <div>
                     <Label className="text-muted-foreground">SKU</Label>
                     <p className="font-mono text-sm">{product.sku || "-"}</p>
@@ -351,58 +363,48 @@ export default function ProductDetail({ productId, onClose }: ProductDetailProps
                           type="file"
                           accept="image/*"
                           onChange={handleImageUpload}
-                          disabled={uploadingImage}
+                          disabled={uploadingImage || isUploadingImageMutation}
                           className="hidden"
                           id="image-upload"
                         />
-                        <label htmlFor="image-upload" className="cursor-pointer">
-                          <ImageIcon className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                          <p className="text-sm text-muted-foreground">
-                            {uploadingImage ? "Yükleniyor..." : "Resim seçmek için tıklayın"}
-                          </p>
+                        <label htmlFor="image-upload" className="cursor-pointer block">
+                          <ImageIcon className="h-12 w-12 mx-auto mb-2 text-muted-foreground" />
+                          <p className="text-sm text-muted-foreground">Resim seçmek için tıklayın</p>
                         </label>
                       </div>
+                      {uploadingImage || isUploadingImageMutation ? (
+                        <div className="text-center text-sm text-muted-foreground">Yükleniyor...</div>
+                      ) : null}
                     </div>
                   </DialogContent>
                 </Dialog>
               </div>
             </CardHeader>
             <CardContent>
-              {isLoadingImages ? (
-                <div className="text-center py-8 text-muted-foreground">Yükleniyor...</div>
-              ) : images.length > 0 ? (
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+              {images && images.length > 0 ? (
+                <div className="grid grid-cols-2 gap-4">
                   {images.map((image: any) => (
-                    <div
-                      key={image.id}
-                      className="relative group rounded-lg overflow-hidden border cursor-pointer"
-                      onClick={() => setSelectedImage(image.url)}
-                    >
+                    <div key={image.id} className="relative group">
                       <img
-                        src={image.imageUrl || image.url}
+                        src={image.imageUrl}
                         alt="Ürün"
-                        className="w-full h-40 object-cover"
+                        className="w-full h-40 object-cover rounded-lg cursor-pointer"
+                        onClick={() => setSelectedImage(image.imageUrl)}
                       />
-                      <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            deleteImage({ imageId: image.id });
-                          }}
-                          disabled={isDeletingImage}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition"
+                        onClick={() => deleteImage({ imageId: image.id })}
+                        disabled={isDeletingImage}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-8 text-muted-foreground">
-                  Henüz resim eklenmemiş
-                </div>
+                <div className="text-center py-8 text-muted-foreground">Henüz resim eklenmemiş</div>
               )}
 
               {/* Seçili Resim Önizlemesi */}
@@ -429,44 +431,104 @@ export default function ProductDetail({ productId, onClose }: ProductDetailProps
                   <CardTitle>Barkodlar</CardTitle>
                   <CardDescription>Ürüne atanmış barkodlar</CardDescription>
                 </div>
-                <Dialog>
+                <Dialog open={isScanningBarcode || undefined} onOpenChange={setIsScanningBarcode}>
                   <DialogTrigger asChild>
                     <Button size="sm">
                       <Plus className="h-4 w-4 mr-2" />
                       Barkod Ekle
                     </Button>
                   </DialogTrigger>
-                  <DialogContent>
+                  <DialogContent className="max-w-md">
                     <DialogHeader>
                       <DialogTitle>Yeni Barkod Ekle</DialogTitle>
                     </DialogHeader>
                     <div className="space-y-4">
-                      <div>
-                        <Label htmlFor="barcode">Barkod Numarası</Label>
-                        <Input
-                          id="barcode"
-                          placeholder="Barkod numarasını girin"
-                          value={newBarcodeValue}
-                          onChange={(e) => setNewBarcodeValue(e.target.value)}
-                        />
-                      </div>
-                      <Button
-                        className="w-full"
-                        onClick={() => {
-                          if (!newBarcodeValue.trim()) {
-                            toast.error("Barkod numarası boş olamaz");
-                            return;
-                          }
-                          createBarcode({
-                            productId,
-                            barcode: newBarcodeValue,
-                            barcodeType: newBarcodeType,
-                          });
-                        }}
-                        disabled={isCreatingBarcode}
-                      >
-                        {isCreatingBarcode ? "Ekleniyor..." : "Ekle"}
-                      </Button>
+                      {!isScanningBarcode ? (
+                        <>
+                          <div>
+                            <Label htmlFor="barcode">Barkod Numarası</Label>
+                            <Input
+                              id="barcode"
+                              placeholder="Barkod numarasını girin"
+                              value={newBarcodeValue}
+                              onChange={(e) => setNewBarcodeValue(e.target.value)}
+                            />
+                          </div>
+                          <div className="flex gap-2">
+                            <Button
+                              className="flex-1"
+                              onClick={() => {
+                                if (!newBarcodeValue.trim()) {
+                                  toast.error("Barkod numarası boş olamaz");
+                                  return;
+                                }
+                                createBarcode({
+                                  productId,
+                                  barcode: newBarcodeValue,
+                                  barcodeType: newBarcodeType,
+                                });
+                              }}
+                              disabled={isCreatingBarcode}
+                            >
+                              {isCreatingBarcode ? "Ekleniyor..." : "Ekle"}
+                            </Button>
+                            <Button
+                              variant="outline"
+                              className="flex-1"
+                              onClick={() => setIsScanningBarcode(true)}
+                            >
+                              Kameradan Tara
+                            </Button>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="space-y-4">
+                          <div className="relative bg-black rounded-lg overflow-hidden" style={{ aspectRatio: "16/9" }}>
+                            <video
+                              ref={setVideoElement}
+                              autoPlay
+                              playsInline
+                              className="w-full h-full object-cover"
+                            />
+                            <canvas
+                              ref={setCanvasElement}
+                              className="hidden"
+                            />
+                          </div>
+                          <div className="text-sm text-muted-foreground text-center">
+                            Barkodu kamera önüne tutunuz
+                          </div>
+                          <div className="flex gap-2">
+                            <Button
+                              variant="outline"
+                              className="flex-1"
+                              onClick={() => {
+                                setIsScanningBarcode(false);
+                              }}
+                            >
+                              İptal
+                            </Button>
+                            <Button
+                              className="flex-1"
+                              onClick={() => {
+                                if (!newBarcodeValue.trim()) {
+                                  toast.error("Lütfen barkodu tarayın veya girin");
+                                  return;
+                                }
+                                createBarcode({
+                                  productId,
+                                  barcode: newBarcodeValue,
+                                  barcodeType: newBarcodeType,
+                                });
+                                setIsScanningBarcode(false);
+                              }}
+                              disabled={isCreatingBarcode}
+                            >
+                              {isCreatingBarcode ? "Ekleniyor..." : "Ekle"}
+                            </Button>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </DialogContent>
                 </Dialog>
