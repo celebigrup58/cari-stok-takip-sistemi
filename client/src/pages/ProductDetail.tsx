@@ -50,6 +50,33 @@ export default function ProductDetail({ productId, onClose }: ProductDetailProps
     },
   });
 
+  // Barkod state
+  const [newBarcodeValue, setNewBarcodeValue] = useState("");
+  const [newBarcodeType, setNewBarcodeType] = useState("CODE128");
+
+  // Barkod ekle
+  const { mutate: createBarcode, isPending: isCreatingBarcode } = trpc.products.createBarcode.useMutation({
+    onSuccess: () => {
+      toast.success("Barkod başarıyla eklendi");
+      setNewBarcodeValue("");
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Barkod ekleme başarısız");
+    },
+  });
+
+  // Barkod sil
+  const { mutate: deleteBarcode, isPending: isDeletingBarcode } = trpc.products.deleteBarcode.useMutation({
+    onSuccess: () => {
+      toast.success("Barkod başarıyla silindi");
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Barkod silme başarısız");
+    },
+  });
+
   // Resim sil
   const { mutate: deleteImage, isPending: isDeletingImage } = trpc.products.deleteImage.useMutation({
     onSuccess: () => {
@@ -59,6 +86,17 @@ export default function ProductDetail({ productId, onClose }: ProductDetailProps
     },
     onError: (error) => {
       toast.error(error.message || "Silme başarısız");
+    },
+  });
+
+  // Resim yükle mutation
+  const { mutate: uploadImage, isPending: isUploadingImageMutation } = trpc.products.uploadImage.useMutation({
+    onSuccess: () => {
+      toast.success("Resim başarıyla yüklendi");
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(error.message || "Resim yükleme başarısız");
     },
   });
 
@@ -77,23 +115,19 @@ export default function ProductDetail({ productId, onClose }: ProductDetailProps
       return;
     }
 
-    setUploadingImage(true);
     try {
-      const formDataToSend = new FormData();
-      formDataToSend.append("file", file);
-
-      // TODO: Backend API'ye resim gönder
-      // const response = await fetch(`/api/trpc/products.addImage`, {
-      //   method: "POST",
-      //   body: formDataToSend,
-      // });
-
-      toast.success("Resim başarıyla yüklendi");
-      refetch();
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const base64 = event.target?.result as string;
+        uploadImage({
+          productId,
+          imageData: base64,
+          isPrimary: images.length === 0, // İlk resim birincil
+        });
+      };
+      reader.readAsDataURL(file);
     } catch (error) {
       toast.error("Resim yükleme başarısız");
-    } finally {
-      setUploadingImage(false);
     }
   };
 
@@ -409,9 +443,30 @@ export default function ProductDetail({ productId, onClose }: ProductDetailProps
                     <div className="space-y-4">
                       <div>
                         <Label htmlFor="barcode">Barkod Numarası</Label>
-                        <Input id="barcode" placeholder="Barkod numarasını girin" />
+                        <Input
+                          id="barcode"
+                          placeholder="Barkod numarasını girin"
+                          value={newBarcodeValue}
+                          onChange={(e) => setNewBarcodeValue(e.target.value)}
+                        />
                       </div>
-                      <Button className="w-full">Ekle</Button>
+                      <Button
+                        className="w-full"
+                        onClick={() => {
+                          if (!newBarcodeValue.trim()) {
+                            toast.error("Barkod numarası boş olamaz");
+                            return;
+                          }
+                          createBarcode({
+                            productId,
+                            barcode: newBarcodeValue,
+                            barcodeType: newBarcodeType,
+                          });
+                        }}
+                        disabled={isCreatingBarcode}
+                      >
+                        {isCreatingBarcode ? "Ekleniyor..." : "Ekle"}
+                      </Button>
                     </div>
                   </DialogContent>
                 </Dialog>
@@ -430,8 +485,9 @@ export default function ProductDetail({ productId, onClose }: ProductDetailProps
                         variant="ghost"
                         size="sm"
                         onClick={() => {
-                          // TODO: Barkod sil
+                          deleteBarcode({ barcodeId: barcode.id });
                         }}
+                        disabled={isDeletingBarcode}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>

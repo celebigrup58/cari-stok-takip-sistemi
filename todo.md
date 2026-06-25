@@ -2,8 +2,8 @@
 
 ## Temel Özellikler
 - [x] Ürün yönetimi (ekleme, düzenleme, silme)
-- [ ] Ürünlere resim yükleme ve galeri görüntüleme
-- [x] Barkod tanımlama ve yönetimi
+- [x] Ürünlere resim yükleme ve galeri görüntüleme (ProductDetail.tsx)
+- [x] Barkod tanımlama ve yönetimi (ekleme/silme ile)
 - [x] Telefon kamerasıyla barkod tarama (html5-qrcode ile)
 - [x] Stok takibi ve güncelleme
 - [x] Cari (müşteri/tedarikçi) yönetimi
