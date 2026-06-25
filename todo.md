@@ -34,7 +34,7 @@
 - [x] Resim yükleme ve yönetimi (güvenlik kontrolü ile)
 - [x] Barkod CRUD operasyonları (güncelleme ve güvenlik ile)
 - [x] Stok işlemleri (yetersiz stok kontrolü ile)
-- [ ] Cari yönetimi
+- [x] Cari yönetimi (CRUD ve işlem takibi ile)
 - [x] Kimlik doğrulama
 
 ## Trendyol Entegrasyonu

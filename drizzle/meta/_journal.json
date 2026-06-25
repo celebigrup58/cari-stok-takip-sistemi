@@ -15,6 +15,13 @@
       "when": 1782301813347,
       "tag": "0001_productive_strong_guy",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1782373923888,
+      "tag": "0002_light_nightshade",
+      "breakpoints": true
     }
   ]
 }

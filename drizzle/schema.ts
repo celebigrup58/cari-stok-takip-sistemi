@@ -105,3 +105,17 @@ export const stockTransactions = mysqlTable("stockTransactions", {
 
 export type StockTransaction = typeof stockTransactions.$inferSelect;
 export type InsertStockTransaction = typeof stockTransactions.$inferInsert;
+
+// Cari İşlemleri Tablosu (Borç/Alacak)
+export const customerTransactions = mysqlTable("customerTransactions", {
+  id: int("id").autoincrement().primaryKey(),
+  customerId: int("customerId").notNull(),
+  type: mysqlEnum("type", ["debit", "credit"]).notNull(), // debit = borç, credit = alacak
+  amount: int("amount").notNull(), // Kuruş cinsinden
+  description: text("description"),
+  referenceId: varchar("referenceId", { length: 100 }), // Fatura, PO, vb.
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type CustomerTransaction = typeof customerTransactions.$inferSelect;
+export type InsertCustomerTransaction = typeof customerTransactions.$inferInsert;
