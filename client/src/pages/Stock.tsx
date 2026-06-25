@@ -6,11 +6,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, Edit2, Trash2, AlertCircle } from "lucide-react";
+import { Plus, Edit2, Trash2, AlertCircle, Eye } from "lucide-react";
 import { toast } from "sonner";
+import ProductDetail from "./ProductDetail";
 
 export default function StockPage() {
   const [isOpen, setIsOpen] = useState(false);
+  const [selectedProductId, setSelectedProductId] = useState<number | null>(null);
   const [formData, setFormData] = useState({
     name: "",
     sku: "",
@@ -62,6 +64,15 @@ export default function StockPage() {
       maxStock: formData.maxStock || undefined,
     });
   };
+
+  if (selectedProductId) {
+    return (
+      <ProductDetail
+        productId={selectedProductId}
+        onClose={() => setSelectedProductId(null)}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -194,11 +205,9 @@ export default function StockPage() {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => {
-                              // TODO: Düzenleme sayfasına git
-                            }}
+                            onClick={() => setSelectedProductId(product.id)}
                           >
-                            <Edit2 className="h-4 w-4" />
+                            <Eye className="h-4 w-4" />
                           </Button>
                           <Button
                             variant="destructive"

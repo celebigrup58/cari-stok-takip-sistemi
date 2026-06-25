@@ -22,7 +22,7 @@
 ## Frontend
 - [x] Ana dashboard (Dashboard.tsx)
 - [x] Ürün listesi ve yönetimi (Stock.tsx)
-- [ ] Ürün detay sayfası (resimler, barkod)
+- [x] Ürün detay sayfası (resimler, barkod) (ProductDetail.tsx)
 - [x] Barkod tarama ekranı (BarcodeScanner.tsx)
 - [x] Stok güncelleme ekranı (StockTransaction.tsx)
 - [x] Cari yönetimi ekranı (Customers.tsx)
